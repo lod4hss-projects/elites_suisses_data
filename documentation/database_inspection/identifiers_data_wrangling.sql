@@ -1,7 +1,20 @@
+/*
+ * December 2026
+ * 
+ * Using the available information, the view creates owl:sameAs relations
+ * to wikidata, idRef and LINDAS
+ * 
+ * 
+ */
+
+
+
 select * 
 from elites_suisses.identifier i
 limit 10;
 
+
+alter table elites_suisses.identifier add column creation_notes TEXT;
 
 select i."Identifier_code", count(*) as num
 from elites_suisses.identifier i
@@ -57,6 +70,51 @@ where i."Identifier_code" ~* 'idRef'
 limit 10;
 
 
+
+
+
+
+
+
+/*
+ * Parlament - LINDAS
+ * 
+ * As stated in the documentation (), not all the persons that have 
+ * an id in the Swiss parliament website have also a LINDAS URI.
+ * 
+ * We therefore use the data export from LINDAS (5 December 2026) to filter out 
+ * the not available persons in the view.
+ * 
+ * This list should be update in the future
+ * 
+ */
+
+ 
+
+select * 
+from elites_suisses.identifier i
+where i."Identifier_code" ~* 'parlem'
+limit 10;
+
+-- 3512 in December 2026
+select count(*) 
+from elites_suisses.identifier i
+	join elites_suisses.t_lindas_persons tlp on tlp.idperson = i."Identifier"::integer 
+where i."Identifier_code" ~* 'parlem'
+limit 10;
+
+
+select i."zkf_ID_linked", concat('https://politics.ld.admin.ch/person/', i."Identifier") 
+from elites_suisses.identifier i
+where i."Identifier_code" ~* 'parlem'
+offset 3500
+limit 10;
+
+
+
+
+
+
 /*
  * create view
  */
@@ -70,7 +128,14 @@ union
 select i."zkf_ID_linked", 
 concat('http://www.idref.fr/', i."Identifier", '/id') as same_as
 from elites_suisses.identifier i
-where i."Identifier_code" ~* 'idRef';
+where i."Identifier_code" ~* 'idRef'
+union 
+select i."zkf_ID_linked", concat('https://politics.ld.admin.ch/person/', i."Identifier") 
+from elites_suisses.identifier i
+	join elites_suisses.t_lindas_persons tlp on tlp.idperson = i."Identifier"::integer 
+where i."Identifier_code" ~* 'parlem'
+order by "zkf_ID_linked" 
+limit 50;
 
 
 -- if needed add additional identifiers
@@ -85,9 +150,18 @@ union
 select i."zkf_ID_linked", 
 concat('http://www.idref.fr/', i."Identifier", '/id') as same_as
 from elites_suisses.identifier i
-where i."Identifier_code" ~* 'idRef';
+where i."Identifier_code" ~* 'idRef'
+union
+select i."zkf_ID_linked", concat('https://politics.ld.admin.ch/person/', i."Identifier") 
+from elites_suisses.identifier i
+	join elites_suisses.t_lindas_persons tlp on tlp.idperson = i."Identifier"::integer 
+where i."Identifier_code" ~* 'parlem';
 
 
+select *
+from elites_suisses.v_same_as
+order by "zkf_ID_linked" 
+limit 20;
 
 
 /*
