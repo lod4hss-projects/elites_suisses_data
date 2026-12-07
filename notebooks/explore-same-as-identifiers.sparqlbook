@@ -1,0 +1,62 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "### Count the links per authory provider",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nselect ?author (count(*) as ?n)\nwhere \n    {\n    ?s owl:sameAs ?uri.\n    BIND ( SUBSTR(STR(?uri), 1, 20) as ?author)\n}\ngroup by ?author\n",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "### Generate the owl:sameAs triples for LINDAS\n\nUsed to import only these triples to the LESSH triplestore",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nconstruct {?s owl:sameAs ?uri}\nwhere \n    {\n    ?s owl:sameAs ?uri.\n    FILTER(CONTAINS(STR(?uri), 'politics'))\n}\n",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "SELECT ?g (COUNT(*) as ?n)\nWHERE {\n    GRAPH ?g \n    {?s ?p ?o}\n}\nGROUP BY ?g",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "SELECT (COUNT(*) as ?n)\nWHERE {\n    GRAPH <https://lindas.admin.ch/fch/curia> \n    {?s ?p ?o}\n}\n",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>\nPREFIX sdh: <https://sdhss.org/ontology/core/>\nPREFIX sdh-short: <https://sdhss.org/ontology/shortcuts/>\nPREFIX sdh-slc: <https://sdhss.org/ontology/social-life-core/>\nPREFIX sdh-sls: <https://sdhss.org/ontology/social-life-specific/>\nPREFIX es: <https://elites-suisses.lod4hss.org/resource/>\nPREFIX schema: <http://schema.org/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\n\n# Interests declared by the member of parliament: our graph → Wikidata (P1307, through QLever) → LINDAS\nSELECT ?mandate ?organisation ?paid ?function\nFROM <https://swiss-elites.lod4hss.cloud/resource/>\nWHERE {\n  es:p92814 owl:sameAs ?item .\n  FILTER (CONTAINS(STR(?item), \"politics\"))\n  SERVICE <https://ld.admin.ch/query> {\n    GRAPH <https://lindas.admin.ch/fch/curia> {\n      ?mandate schema:member ?item ;\n               schema:memberOf ?org .\n      ?org a schema:LobbyOrganization ;\n           schema:name ?organisation .\n      OPTIONAL {\n        ?mandate schema:hasSalary ?paid .\n      }\n      OPTIONAL {\n        ?mandate schema:additionalType/schema:name ?function .\n        FILTER (LANG(?function) = \"en\")\n      }\n    }\n  }\n}\nORDER BY ?organisation",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>\nPREFIX sdh: <https://sdhss.org/ontology/core/>\nPREFIX sdh-short: <https://sdhss.org/ontology/shortcuts/>\nPREFIX sdh-slc: <https://sdhss.org/ontology/social-life-core/>\nPREFIX sdh-sls: <https://sdhss.org/ontology/social-life-specific/>\nPREFIX es: <https://elites-suisses.lod4hss.org/resource/>\nPREFIX aut: <http://id.loc.gov/vocabulary/relators/>\nPREFIX dc: <http://purl.org/dc/elements/1.1/>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX rdau: <http://rdaregistry.info/Elements/u/>\n\nSELECT  ?person ?wikidata_uri ?gnd_uri\nFROM <https://swiss-elites.lod4hss.cloud/resource/>\nWHERE {\n SERVICE <https://sparql.dnb.de/api/dnbgnd> { ?gnd_uri owl:sameAs ?wikidata_uri }\n  {select ?wikidata_uri ?person \n  where {\n  ?person a crm:E21;\n         owl:sameAs ?wikidata_uri .\n  FILTER(CONTAINS(STR(?wikidata_uri), \"wikidata.org\"))\n     }\n    LIMIT 2\n  }\n}\nlimit 10",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "PREFIX owl: <http://www.w3.org/2002/07/owl#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>\nPREFIX sdh: <https://sdhss.org/ontology/core/>\nPREFIX sdh-short: <https://sdhss.org/ontology/shortcuts/>\nPREFIX sdh-slc: <https://sdhss.org/ontology/social-life-core/>\nPREFIX sdh-sls: <https://sdhss.org/ontology/social-life-specific/>\nPREFIX es: <https://elites-suisses.lod4hss.org/resource/>\nPREFIX aut: <http://id.loc.gov/vocabulary/relators/>\nPREFIX dc: <http://purl.org/dc/elements/1.1/>\nPREFIX dcterms: <http://purl.org/dc/terms/>\nPREFIX rdau: <http://rdaregistry.info/Elements/u/>\n\nSELECT  ?person ?wikidata_uri ?gnd_uri\nFROM <https://swiss-elites.lod4hss.cloud/resource/>\nWHERE {\n SERVICE <https://sparql.dnb.de/api/dnbgnd> { ?gnd_uri owl:sameAs ?wikidata_uri }\n  {select ?wikidata_uri ?person \n  where {\n  ?person a crm:E21;\n         owl:sameAs ?wikidata_uri .\n  FILTER(CONTAINS(STR(?wikidata_uri), \"wikidata.org\"))\n     }\n    LIMIT 2\n  } \n}\nlimit 10",
+    "metadata": {}
+  }
+]

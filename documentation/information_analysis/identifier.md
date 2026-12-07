@@ -11,7 +11,19 @@ to Wikidata, idRef and LINDAS.
 
 ### Wikidata URIs
 
+i = table "identifier"
+
+'http://www.wikidata.org/entity/' + i."Identifier"
+
+
+
 ### IdRef URIs
+
+i = table "identifier"
+
+'http://www.idref.fr/' + i."Identifier" + '/id'
+
+
 
 ### LINDAS URIs
 
